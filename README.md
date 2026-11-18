@@ -148,28 +148,49 @@ a lightweight tag, on the commit whose `package.json` says it.
 
 - A candidate sets `package.json` to the pom's number with `-rc.N`
   (`4.2.1-rc.1`), rebuilds `spatial.js`, and is tagged. The pom keeps its
-  `-SNAPSHOT`, so nothing is released to Maven.
+  `-SNAPSHOT`, so nothing is released to Maven, and candidates are not
+  published to npm.
 - A release drops the `-SNAPSHOT` from the pom, sets `package.json` to the same
   number, rebuilds, and is tagged (`4.2.1`). The next commit moves the pom to
   the next snapshot, and `package.json` stays until the next candidate. Push the
   release commit on its own first: CI deploys only the commit at the head of a
   push, so pushed together with the snapshot it would never be deployed. That
   push deploys it to GitLab's Maven repository, and pushing the tag publishes it
-  to Maven Central, from the GitHub mirror's release workflow.
+  to Maven Central and npm, from the GitHub mirror's release workflow.
+
+npm has this package as `svarog-spatial`, since `spatial` was taken there. Only
+the package is renamed: the bundle still publishes `window.spatial`,
+`spatial.name` still says `spatial`, and consumers still import `'spatial'`.
+npm takes a release by trusted publishing: the package's settings on npmjs.com
+name the GitHub repository and `release.yml`, so no token is stored anywhere. A
+version can be published only once, and never again under the same number even
+after an unpublish, so the job stops when the tag and `package.json` disagree,
+and it skips a version that is already on npm. The package holds `spatial.js`
+and `NOTICE.md` and has no dependencies of its own: everything else is bundled,
+and perun-core is the shell's. What it is built from is in `devDependencies`,
+all from npm, perun-core included, because the GitHub workflow cannot reach
+this GitLab.
 
 Push each tag by name (`git push origin 4.2.1`); `--follow-tags` skips
-lightweight tags. A consumer depends on releases by tag:
+lightweight tags. A consumer depends on releases from npm, under the name it
+imports:
 
 ```json
-"spatial": "git+https://git@gitlab.prtech.mk/svarog4/svarog-spatial#semver:^4.2.1"
+"spatial": "npm:svarog-spatial@^4.2.1"
+```
+
+A candidate is only on GitLab, and a consumer takes it by tag:
+
+```json
+"spatial": "git+https://git@gitlab.prtech.mk/svarog4/svarog-spatial#semver:^4.2.2-rc.1"
 ```
 
 pnpm takes the newest tag in the range, and the lockfile records its commit.
-`#4.2.1` pins one release. `^4.2.1` skips candidates; `#semver:^4.2.1-rc.1`
-takes them too, and once 4.2.1 is tagged, `pnpm update spatial` moves it there.
-The tags have to stay lightweight: for an annotated tag pnpm 9 and 10 record
-the tag's own hash and pnpm 11 the commit's, and pnpm 11 then refuses a lockfile
-the others wrote.
+`#4.2.2-rc.1` pins one candidate; `#semver:^4.2.2-rc.1` takes the later ones
+too, and once 4.2.2 is tagged, `pnpm update spatial` moves it there. The tags
+have to stay lightweight: for an annotated tag pnpm 9 and 10 record the tag's
+own hash and pnpm 11 the commit's, and pnpm 11 then refuses a lockfile the
+others wrote.
 
 ## Building
 

@@ -1,5 +1,5 @@
 import proj4 from 'proj4';
-import { name, version, description } from '../package.json';
+import { version, description } from '../package.json';
 // Import all assets
 import './assets';
 // Import all publishable modules.
@@ -13,7 +13,8 @@ import * as ui from './ui';
 // Assemble plugin.
 export const spatial = core.util.assemble(
     { // Set instance properties.
-        name,
+        // The global's name, not the npm package's (svarog-spatial).
+        name: 'spatial',
         version,
         description,
         init: ui.init
