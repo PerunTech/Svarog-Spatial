@@ -1,26 +1,28 @@
 {
-  "name": "spatial",
+  "name": "svarog-spatial",
   "version": "4.2.2-rc.2",
   "description": "Module for spatial data and map visualization.",
   "main": "backend/www/spatial.js",
   "repository": {
     "type": "git",
-    "url": "https://gitlab.prtech.mk/svarog4/svarog-spatial.git"
+    "url": "git+https://github.com/PerunTech/Svarog-Spatial.git"
   },
-  "dependencies": {
-    "leaflet": "~1.5.1",
-    "leaflet-polylinedecorator": "^1.6.0",
-    "leaflet.fullscreen": "^3.0.2",
-    "leaflet.markercluster": "^1.5.3",
-    "perun-core": "git+https://git@gitlab.prtech.mk/svarog4/perun-core#semver:^4.5.8-rc.1",
-    "proj4": "~2.10.0",
-    "redux": "^5.0.1"
-  },
+  "files": [
+    "backend/www/spatial.js",
+    "NOTICE.md"
+  ],
   "engines": {
     "node": ">=22.12.0"
   },
   "devDependencies": {
+    "leaflet": "~1.5.1",
+    "leaflet-polylinedecorator": "^1.6.0",
+    "leaflet.fullscreen": "^3.0.2",
+    "leaflet.markercluster": "^1.5.3",
     "oxlint": "^1.85.0",
+    "perun-core": "^4.5.8",
+    "proj4": "~2.10.0",
+    "redux": "^5.0.1",
     "vite": "^8.3.5"
   },
   "scripts": {
@@ -31,5 +33,5 @@
     "lint:fix": "oxlint --fix frontend/"
   },
   "author": "Perun Tech",
-  "license": "ISC"
+  "license": "Apache-2.0"
 }
