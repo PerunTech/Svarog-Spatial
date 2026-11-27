@@ -69,7 +69,7 @@ prod_install:
     - pwd
     - mvn clean deploy -DskipTests
   only:
-    - master
+    - main
     - staging
     - dev
 
