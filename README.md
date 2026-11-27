@@ -139,25 +139,31 @@ A layer you keep outlives the map and can be added to another one.
 ## Versions
 
 The version is the one in `backend/pom.xml`: the OSGi bundle svarog runs, with
-`spatial.js` inside it, carries it as its `Bundle-Version`. Between releases the
-pom names the next one with `-SNAPSHOT`, as Maven expects.
+`spatial.js` inside it, carries it as its `Bundle-Version`. Between releases
+`dev`'s pom names the next one with `-SNAPSHOT`, as Maven expects, and `main`
+holds the releases.
 
 `package.json` names the last version cut, a release or a release candidate,
 and `spatial.version` reports it at runtime. Each is tagged with its number, as
 a lightweight tag, on the commit whose `package.json` says it.
 
-- A candidate sets `package.json` to the pom's number with `-rc.N`
-  (`4.2.1-rc.1`), rebuilds `spatial.js`, and is tagged. The pom keeps its
-  `-SNAPSHOT`, so nothing is released to Maven, and candidates are not
+- A candidate is cut on `dev`. It sets `package.json` to the pom's number with
+  `-rc.N` (`4.2.3-rc.1`), rebuilds `spatial.js`, and is tagged. The pom keeps
+  its `-SNAPSHOT`, so nothing is released to Maven, and candidates are not
   published to npm.
-- A release drops the `-SNAPSHOT` from the pom, sets `package.json` to the same
-  number, rebuilds, and is tagged (`4.2.1`). The next commit moves the pom to
-  the next snapshot, and `package.json` stays until the next candidate. Push the
-  release commit on its own first: CI deploys only the commit at the head of a
-  push, so pushed together with the snapshot it would never be deployed. That
-  push deploys it to GitLab's Maven repository, and pushing the tag publishes it
-  to Maven Central and stages it on npm, from the GitHub mirror's release
-  workflow.
+- A release starts on `dev` too: a commit sets `package.json` to the release's
+  number and rebuilds `spatial.js`. `dev` is then merged into `main` with
+  `--no-ff`, the merge setting the pom to the same number, and the merge is
+  tagged (`4.2.3`). Pushing `main` deploys it to GitLab's Maven repository, and
+  pushing the tag publishes it to Maven Central and stages it on npm, from the
+  GitHub mirror's release workflow. Back on `dev`, the next commit moves the pom
+  to the next snapshot, and `package.json` stays until the next candidate.
+
+CI builds the head of the pushed branch rather than the pushed commit, since
+its `before_script` pulls the branch. That is why a release deploys from
+`main`: the snapshot commit lands on `dev` and cannot overtake it. `main` starts
+at 4.2.2, and earlier releases are tagged on `dev`. `master` is the old 1.x
+line, last released as 1.4.10, and CI no longer deploys it.
 
 npm has this package as `svarog-spatial`, since `spatial` was taken there. Only
 the package is renamed: the bundle still publishes `window.spatial`,
